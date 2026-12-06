@@ -19,7 +19,7 @@ spring:
   application:
     name: task-tracker-email-sender
   datasource:
-    url: jdbc:postgresql://localhost:5440/email-sender-db
+    url: jdbc:postgresql://localhost:5440/email-sender-db-2
     username: postgres
     password: postgres
     hikari:

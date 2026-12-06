@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet id="1796387947811-1" author="Admin">
+        <createSequence incrementBy="50" sequenceName="revinfo_seq" startValue="1"/>
+    </changeSet>
+    <changeSet id="1796387947811-2" author="Admin">
+        <createTable tableName="event_inbox">
+            <column name="event_id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_event_inbox"/>
+            </column>
+            <column name="processed_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="1796387947811-3" author="Admin">
+        <createTable tableName="event_outbox">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_event_outbox"/>
+            </column>
+            <column name="event_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempts" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="jsonb">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_error" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="1796387947811-4" author="Admin">
+        <createTable tableName="revchanges">
+            <column name="rev" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entityname" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="1796387947811-5" author="Admin">
+        <createTable tableName="revinfo">
+            <column name="rev" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_revinfo"/>
+            </column>
+            <column name="revtstmp" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="1796387947811-6" author="Admin">
+        <addUniqueConstraint columnNames="event_id" constraintName="uc_event_outbox_event" tableName="event_outbox"/>
+    </changeSet>
+    <changeSet id="1796387947811-7" author="Admin">
+        <addForeignKeyConstraint baseColumnNames="event_id" baseTableName="event_outbox"
+                                 constraintName="FK_EVENT_OUTBOX_ON_EVENT" referencedColumnNames="event_id"
+                                 referencedTableName="event_inbox"/>
+    </changeSet>
+    <changeSet id="1796387947811-8" author="Admin">
+        <addForeignKeyConstraint baseColumnNames="rev" baseTableName="revchanges"
+                                 constraintName="fk_revchanges_on_default_tracking_modified_entities_changelog"
+                                 referencedColumnNames="rev" referencedTableName="revinfo"/>
+    </changeSet>
+
+</databaseChangeLog>

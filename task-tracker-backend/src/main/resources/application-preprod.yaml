@@ -1,3 +1,5 @@
+server:
+  port: 8080
 logging:
   level:
     # 1. Вывод самого SQL-запроса
@@ -12,13 +14,13 @@ logging:
     org.springframework.transaction.interceptor: TRACE
 spring:
   webflux:
-      base-path: /api
+      base-path: ${BASE_PATH}
   application:
     name: "task-tracker-backend"
   datasource:
-    url: jdbc:postgresql://localhost:5440/todolist
-    username: postgres
-    password: postgres
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
@@ -37,7 +39,7 @@ spring:
     change-log: changelog-master.xml
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_CONNECT_URL}
     producer:
       client-id: sample-producer
       acks: all
@@ -51,9 +53,9 @@ spring:
         spring.json.type.mapping: userRegistered:io.roadmap.tasktracker.backend.dto.UserRegisteredEvent
 
 jwt:
-  secret: secretKeysecretKeysecretKeysecretKeysecretKeysecretKey
+  secret: ${JWT_SECRET}
   expiration-hours: 1
 app:
   kafka:
     topic:
-      notifications-email-requested: "notifications.email.requested"
+      notifications-email-requested: ${NOTIFICATIONS_EMAIL_REQUESTED_TOPIC}

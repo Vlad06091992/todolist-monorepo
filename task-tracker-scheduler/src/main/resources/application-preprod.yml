@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: "task-tracker-scheduler"
+  kafka:
+    bootstrap-servers: ${KAFKA_CONNECT_URL}
+    consumer:
+      group-id: task-tracker-scheduler
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      client-id: task-tracker-scheduler
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.IntegerSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: emailReportRequested:io.roadmap.tasktracker.scheduler.report.EmailReportRequestedEvent
+server:
+  port: 8075
+app:
+  backend:
+    base-url: "http://task-tracker-backend:8080/api/"
+  kafka:
+    topic:
+      reports-summaries-requested: "reports.summarization.requested"
+      reports-summaries-completed: "reports.summarization.completed"
+      notifications-email-requested: "notifications.email.requested"

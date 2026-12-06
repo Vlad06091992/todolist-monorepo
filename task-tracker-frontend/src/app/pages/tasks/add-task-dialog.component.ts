@@ -23,15 +23,8 @@ import { TasksService } from '../../core/tasks.service';
  * пробельных символов, эта проверка их отсекает.
  */
 function noWhitespace(control: AbstractControl): ValidationErrors | null {
-  debugger
   const value = typeof control.value === 'string' ? control.value : '';
-  // debugger
-  let newVar = value.trim().length === 0 ? { whitespace: true } : null;
-  // debugger
-  return newVar;
-  // return {
-  //   whitespace: false
-  // };
+  return value.trim().length === 0 ? { whitespace: true } : null;
 }
 
 /**
@@ -58,11 +51,11 @@ function noWhitespace(control: AbstractControl): ValidationErrors | null {
       <div [formGroup]="form">
       <mat-form-field appearance="outline" class="add-task-dialog__field">
         <mat-label>Описание задачи</mat-label>
-        <pre style="background: #eee; padding: 8px; font-size: 11px;">
-          touched: {{ form.controls.description.touched }}
-          invalid: {{ form.controls.description.invalid }}
-          errors:  {{ JSON.stringify(form.controls.description.errors)  }}
-        </pre>
+<!--        <pre style="background: #eee; padding: 8px; font-size: 11px;">-->
+<!--          touched: {{ form.controls.description.touched }}-->
+<!--          invalid: {{ form.controls.description.invalid }}-->
+<!--          errors:  {{ JSON.stringify(form.controls.description.errors)  }}-->
+<!--        </pre>-->
         <textarea matInput rows="3" formControlName="description"></textarea>
         @if (form.controls.description.invalid && form.controls.description.touched) {
           @if (form.controls.description.errors?.['server']; as serverMessage) {
@@ -131,23 +124,11 @@ export class AddTaskDialogComponent {
       });
   }
 
-  protected onChange(args:any): void {
-    debugger
-    console.log(args);
-  }
-
-  ngOnInit() {
-    this.form.controls.description.valueChanges.subscribe(val => {
-      console.log('Текущее значение:', val);
-    });
-  }
-
   /**
    * Ошибки create: форма {description: msg} — инлайн под полем (setErrors({server})),
    * текст ошибки — дополнительно снекбаром; сброс submitting уже сделан в finalize.
    */
   private handleError(err: HttpErrorResponse): void {
-    debugger
     const descriptionMessage = extractFieldErrors(err)?.['description'];
     if (descriptionMessage !== undefined) {
       this.form.controls.description.setErrors({ server: descriptionMessage });

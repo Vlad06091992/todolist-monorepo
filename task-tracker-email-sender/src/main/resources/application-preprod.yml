@@ -1,0 +1,74 @@
+server:
+  port: 8076
+logging:
+  level:
+    # 1. Вывод самого SQL-запроса
+    org.hibernate.SQL: DEBUG
+    # 2. Вывод значений параметров (для Hibernate 6+)
+    org.hibernate.orm.jdbc.bind: TRACE
+    # 3. Вывод результатов извлечения данных (опционально)
+    org.hibernate.orm.jdbc.extract: TRACE
+    # 4. Логирование пула соединений HikariCP (для отладки соединений)
+    com.zaxxer.hikari: DEBUG
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.springframework.transaction.interceptor: TRACE
+
+spring:
+  mockDelivery: ${MOCK_DELIVERY}
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: task-tracker-email-sender
+  datasource:
+    url: ${DB_EMAIL_TRACKER_URL}
+    username: ${DB_EMAIL_TRACKER_USERNAME}
+    password: ${DB_EMAIL_TRACKER_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+  jpa:
+    #    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    hibernate:
+      ddl-auto: validate
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    change-log: changelog-master.xml
+  mail:
+    host: smtp.mail.ru
+    port: 465
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  kafka:
+    bootstrap-servers: ${KAFKA_CONNECT_URL}
+    consumer:
+      group-id: "task-tracker-email-sender"
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    properties:
+      spring.json.type.mapping: >
+        userRegistered:io.roadmap.tasktracker.emailsender.event.UserRegisteredEvent,
+        emailReportRequested:io.roadmap.tasktracker.emailsender.event.EmailReportRequestedEvent
+      spring.json.trusted.packages: "io.roadmap.tasktracker.emailsender.event"
+app:
+  kafka:
+    topic:
+      email-requested: ${NOTIFICATIONS_EMAIL_REQUESTED_TOPIC}

@@ -1,0 +1,141 @@
+services:
+ task-tracker-frontend:
+    build: ./task-tracker-frontend
+    ports:
+     - "3333:80"
+    extra_hosts:
+     - "host.docker.internal:host-gateway"   # ← добавьте эту строку
+ task-tracker-summarization-server:
+    build: ./task-tracker-summarization-server
+    env_file:
+      - .env.preprod
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - kafka-network
+ task-tracker-email-sender:
+    build: ./task-tracker-email-sender
+    env_file:
+      - .env.preprod
+#    environment:
+#          SPRING_PROFILES_ACTIVE: preprod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - kafka-network
+ task-tracker-scheduler:
+      build: ./task-tracker-scheduler
+      env_file:
+        - .env.preprod
+      #    environment:
+      #          SPRING_PROFILES_ACTIVE: preprod
+      depends_on:
+        postgres:
+          condition: service_healthy
+        kafka:
+          condition: service_healthy
+      networks:
+        - kafka-network
+ task-tracker-backend:
+   build: ./task-tracker-backend
+   ports:
+     - "8079:8080"
+   env_file:
+     - .env.preprod
+   depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+   networks:
+     - kafka-network
+ kafka:
+  image: apache/kafka:4.0.0
+  container_name: kafka
+  environment:
+    KAFKA_NODE_ID: 1
+    KAFKA_PROCESS_ROLES: broker,controller
+
+    # 1. Ключевой момент: определить слушатели, на каких портах "слушать"
+    #    PLAINTEXT для клиентов, CONTROLLER для внутренней координации
+    KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+
+    # 2. Рекламировать только внутренний адрес
+    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092
+
+    # 3. Карта протоколов: включать только используемые слушатели
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+
+    # 4. Настройки KRaft
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+    # 5. Остальные настройки (оставьте ваши оригинальные)
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  volumes:
+    - kafka-data:/var/lib/kafka/data
+  networks:
+    - kafka-network
+  healthcheck:
+    test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 || exit 1" ]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
+
+ kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8092:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    networks:
+      - kafka-network
+ postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env.preprod
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${DB_USERNAME}", "-d", "${DB_NAME}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    networks:
+          - kafka-network
+
+ pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com  # Логин для входа в pgAdmin
+      PGADMIN_DEFAULT_PASSWORD: admin           # Пароль для входа в pgAdmin
+    ports:
+      - "5051:80"
+    networks:
+      - kafka-network
+
+volumes:
+  postgres_data:
+  kafka-data:
+
+networks:
+  kafka-network:

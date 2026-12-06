@@ -38,7 +38,7 @@ export class AuthService {
 
   /** GET /user/me — данные текущего пользователя из JWT. */
   me(): Observable<CurrentUser> {
-    return this.http.get<CurrentUser>('/api/user/me');
+    return this.http.get<CurrentUser>('/api/users/me');
   }
 
   /**
