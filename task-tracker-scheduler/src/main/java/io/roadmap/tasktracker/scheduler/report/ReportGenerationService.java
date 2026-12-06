@@ -89,7 +89,7 @@ public class ReportGenerationService {
                     return tasks.stream().map(report -> report.withEmail(emailsByLogin.get(report.login()))).toList();
 
                 }).flatMap((reports) -> Flux.fromIterable(reports).flatMap((report) -> kafkaService.sendMessage(
-                        emailReportRequestedTopic, report, UUID.randomUUID().toString()).then()).then()).doFinally(signal -> emailsByLogin.clear());;
+                        emailReportRequestedTopic, report, UUID.randomUUID().toString()).then()).then()).doFinally(signal -> emailsByLogin.clear());
     }
 
     @EventListener(ApplicationReadyEvent.class)
