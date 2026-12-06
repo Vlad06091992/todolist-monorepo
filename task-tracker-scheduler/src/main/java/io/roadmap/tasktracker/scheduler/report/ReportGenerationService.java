@@ -56,7 +56,7 @@ public class ReportGenerationService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     //TODO очистку временного хранилища емайлов
-    private Map<String, String> emailsByLogin = new HashMap<>();
+    private Map<String, String> emailsByLogin = new ConcurrentHashMap<>();
 
     public Mono<Void> generateReportsForPage(String date, int page, int pageSize) {
         return backendTaskClient
@@ -68,9 +68,9 @@ public class ReportGenerationService {
                 .map(users -> users.stream().map(user -> new UserSummary(user.id, user.login, user.email, user.tasks)).toList())
                 .flatMap((list) -> Mono.defer(() -> {
 
-                            UUID uuid = UUID.randomUUID();
-                            String correlationId = uuid.toString();
-                            log.info("Sending reports request to Kafka, correlationId: {}", correlationId);
+                    UUID uuid = UUID.randomUUID();
+                    String correlationId = uuid.toString();
+                    log.info("Sending reports request to Kafka, correlationId: {}", correlationId);
                     return kafkaService.sendMessage(summariesRequestedTopic, list, correlationId).thenReturn(correlationId);
                 }))
                 .flatMap((correlationId) -> {
@@ -89,7 +89,7 @@ public class ReportGenerationService {
                     return tasks.stream().map(report -> report.withEmail(emailsByLogin.get(report.login()))).toList();
 
                 }).flatMap((reports) -> Flux.fromIterable(reports).flatMap((report) -> kafkaService.sendMessage(
-                        emailReportRequestedTopic, report, UUID.randomUUID().toString()).then()).then());
+                        emailReportRequestedTopic, report, UUID.randomUUID().toString()).then()).then()).doFinally(signal -> emailsByLogin.clear());;
     }
 
     @EventListener(ApplicationReadyEvent.class)
