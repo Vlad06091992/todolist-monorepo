@@ -2,6 +2,7 @@
 FROM eclipse-temurin:21-jdk AS builder
 WORKDIR /dist
 COPY . .
+RUN sed -i 's/\r$//' ./gradlew && chmod +x ./gradlew
 RUN ./gradlew clean build -x test
 
 # Этап выполнения: используем минимальный образ JRE 21
