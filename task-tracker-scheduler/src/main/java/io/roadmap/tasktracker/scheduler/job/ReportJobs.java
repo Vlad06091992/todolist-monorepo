@@ -64,25 +64,7 @@ public class ReportJobs {
         currentPage = 1;
     }
 
-
-//    // джоба за 5 минут до основной, распределяет пагинацию
-////    @Scheduled(cron = "0 55 12 * * *")
-//    @Scheduled(fixedRate = 5000)
-//    public void planReportBatches() {
-//        log.info("planReportBatches");
-
-    /// /        backendTaskClient.getCount("2024-11-02T14:30").subscribe(
-//        backendTaskClient.getCount(getStartOfToday()).subscribe(
-//                this::initPagination,
-//                (e) -> {
-//                    log.error("planReportBatches: failed to fetch users count", e);
-//                    initPagination(null);
-//                }
-//        );
-//        log.info("planReportBatches finished");
-//    }
-
-// джоба за 5 минут до основной, распределяет пагинацию
+    // джоба за 5 минут до основной, распределяет пагинацию
     @Scheduled(cron = "0 50 23 * * *")
     public void planReportBatches() {
         log.info("planReportBatches");
@@ -111,8 +93,7 @@ public class ReportJobs {
         }
 
         Flux.interval(Duration.ZERO, Duration.ofMinutes(3))   // сразу, потом каждые 3 мин
-                //TODO сделать кол-во итераций динамически
-                .take(20)                                          // 20 запусков
+                .take(totalPages)
                 .concatMap(i -> {
                     if (preparationFailed) {
                         log.error("preparationFailed, skipping iteration {}", i);
@@ -137,35 +118,4 @@ public class ReportJobs {
                 })
                 .subscribe();
     }
-
-//    // основная джоба 20 запусков в течение часа 13:00–13:57, каждые 3 минуты
-////    @Scheduled(cron = "0 0/3 13 * * *")
-//    @Scheduled(fixedRate = 20000)
-//    public void generateNextReportBatch() {
-////здесь только для отладки
-//        //        planReportBatches();
-//        if (preparationFailed) {
-//            log.error("preparationFailed, generateNextReportBatch not started {}", dateFormat.format(new Date()));
-//            return;
-//        }
-//
-//        if (currentPage > totalPages) {
-//            log.info("generateNextReportBatch finished {}", dateFormat.format(new Date()));
-//            return;
-//        }
-//
-//        log.info("Main job: {}", dateFormat.format(new Date()));
-////        reportGenerationService.generateReportsForPage("2026-11-02T14:30", currentPage, pageSize).timeout(Duration.ofSeconds(30))
-//        reportGenerationService.generateReportsForPage(getStartOfToday(), currentPage, pageSize).timeout(Duration.ofSeconds(30))
-//                .retryWhen(
-//                        Retry.backoff(3, Duration.ofSeconds(5))
-//                                .maxBackoff(Duration.ofSeconds(20))
-//                                .filter(t -> t instanceof TimeoutException)
-//                )
-//                .doOnError((throwable) ->
-//                        log.error("generateNextReportBatch: report generation failed for page {}", currentPage, throwable)
-//                )
-//                .then(Mono.fromCallable(() -> currentPage++))
-//                .subscribe();
-//    }
 }
