@@ -46,7 +46,7 @@ class EmailServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new EmailService(emailSender, eventInboxRepository);
+        service = new EmailService(emailSender);
         ReflectionTestUtils.setField(service, "fromAddress", FROM_ADDRESS);
     }
 

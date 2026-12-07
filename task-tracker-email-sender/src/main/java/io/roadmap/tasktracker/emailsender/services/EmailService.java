@@ -23,14 +23,12 @@ public class EmailService {
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
     private final JavaMailSender emailSender;
-    private final EventInboxRepository eventInboxRepository;
 
     @Value("${spring.mail.username}")
     private String fromAddress;
 
-    public EmailService(JavaMailSender emailSender, EventInboxRepository eventInboxRepository) {
+    public EmailService(JavaMailSender emailSender) {
         this.emailSender = emailSender;
-        this.eventInboxRepository = eventInboxRepository;
     }
 
     public void sendSimpleEmail(String toAddress, String subject, String text, boolean mockDelivery) {
