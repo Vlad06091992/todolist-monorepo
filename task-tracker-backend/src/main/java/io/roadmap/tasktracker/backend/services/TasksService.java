@@ -38,20 +38,6 @@ public class TasksService {
     private final UserReportMapper userReportMapper;
     private static final Logger log = LoggerFactory.getLogger(TasksService.class.getName());
 
-
-//    @PersistenceContext
-//    private EntityManager entityManager;
-    // TODO ознакомииться с функционалом EntityManager
-//    public Mono<TaskResponse> create(TaskCreateRequest taskDto, String userId, String userLogin) {
-//        return Mono.fromCallable(() -> transactionTemplate.execute(status -> {
-//                    Task task = taskMapper.toEntity(taskDto, userId);
-//                    entityManager.persist(task);
-//                    entityManager.flush();
-//                    return taskMapper.toResponse(task, userId, userLogin);
-//                }))
-//                .subscribeOn(dbScheduler);
-//    }
-
     public Mono<TaskResponse> create(TaskCreateRequest taskDto, String userId, String userLogin) {
         return Mono.fromCallable(() -> {
                     Task task = new Task();

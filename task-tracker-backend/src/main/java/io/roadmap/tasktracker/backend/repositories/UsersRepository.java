@@ -24,15 +24,6 @@ public interface UsersRepository extends JpaRepository<User, UUID> {
              String email
     );
 
-//    @Query("""
-//    SELECT u FROM User u
-//    WHERE u.login = :login OR u.email = :email
-//    """)
-//    Optional<User> findByLoginOrEmail(
-//            @Param("login") String login,
-//            @Param("email") String email
-//    );
-
     @Query(value = """
     SELECT u.id, u.login, u.email, STRING_AGG(t.description, ', ') AS "finishedTaskDescriptions"
     FROM users u

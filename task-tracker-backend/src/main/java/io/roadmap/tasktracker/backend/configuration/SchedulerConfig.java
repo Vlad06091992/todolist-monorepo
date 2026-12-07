@@ -15,8 +15,8 @@ public class SchedulerConfig {
             @Value("${spring.datasource.hikari.maximum-pool-size}") int poolSize) {
 
         return Schedulers.newBoundedElastic(
-                poolSize,   // потоков ровно столько же, сколько соединений
-                500,        // предел очереди: при перегрузке быстрый отказ, а не рост памяти
-                "db");      // префикс имени потока: db-1, db-2, ...
+                poolSize,
+                500,
+                "db");
     }
 }

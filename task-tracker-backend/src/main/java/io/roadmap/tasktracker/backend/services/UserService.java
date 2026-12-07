@@ -49,7 +49,6 @@ public class UserService {
 
     private Mono<User> persistUserWithOutboxEvent(User user) {
         return Mono.fromCallable(() -> transactionTemplate.execute(status -> {
-            // транзакционно делаем сохраняем eventOutbox и юзера
             EventOutbox eventOutbox = new EventOutbox();
             UUID id = UUID.randomUUID();
             String eventId = id.toString();

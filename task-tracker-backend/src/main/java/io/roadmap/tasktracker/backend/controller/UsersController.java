@@ -15,8 +15,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/users")
 public class UsersController {
-//    private final UserService userService;
-
     @GetMapping("/me")
     public Mono<ResponseEntity<Map<String, String>>> me(Authentication authentication) {
         JwtAuthenticationManager.AuthenticatedUserId credentials = (JwtAuthenticationManager.AuthenticatedUserId) authentication.getCredentials();
