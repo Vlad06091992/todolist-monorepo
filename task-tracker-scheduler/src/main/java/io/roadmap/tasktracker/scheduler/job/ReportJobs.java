@@ -4,6 +4,7 @@ import io.roadmap.tasktracker.scheduler.client.BackendTaskClient;
 import io.roadmap.tasktracker.scheduler.report.ReportGenerationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -24,7 +25,8 @@ public class ReportJobs {
     protected boolean preparationFailed = false;
     protected boolean shouldGenerateReports = true;
 
-    private int pageSize = 20;
+    @Value("${app.jobs.page-size}")
+    private int pageSize;
     private int totalPages;
     private int currentPage;
 
@@ -64,8 +66,7 @@ public class ReportJobs {
         currentPage = 1;
     }
 
-    // джоба за 5 минут до основной, распределяет пагинацию
-    @Scheduled(cron = "0 50 23 * * *")
+    @Scheduled(cron = "${app.jobs.plan-cron}")
     public void planReportBatches() {
         log.info("planReportBatches");
         backendTaskClient.getCount(getStartOfToday()).subscribe(
@@ -79,7 +80,7 @@ public class ReportJobs {
     }
 
 
-    @Scheduled(cron = "0 55 23 * * *")
+    @Scheduled(cron = "${app.jobs.generate-cron}")
     public void generateNextReportBatch() {
         log.info("generateNextReportBatch started at {}", dateFormat.format(new Date()));
 

@@ -18,6 +18,13 @@ spring:
 server:
   port: 8075
 app:
+  jobs:
+      # крон за 5 минут до основной джобы
+      plan-cron: ${REPORT_PLAN_CRON:0 50 23 * * *}
+      # крон основной джобы
+      generate-cron: ${REPORT_GENERATE_CRON:0 55 23 * * *}
+      # размер страницы для пагинации
+      page-size: ${REPORT_PAGE_SIZE:20}
   backend:
     base-url: "http://localhost:8080/api/"
   kafka:
