@@ -36,6 +36,8 @@ public class SecurityConfig {
                 .csrf((csrf) ->
                         csrf.disable()
                 )
+                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .authenticationManager(authenticationManager)
                 .addFilterAt(jwtFilter, org.springframework.security.config.web.server.SecurityWebFiltersOrder.AUTHENTICATION)
                 .authorizeExchange((exchanges) ->
