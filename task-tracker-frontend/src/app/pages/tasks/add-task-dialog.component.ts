@@ -102,9 +102,7 @@ export class AddTaskDialogComponent {
 
   /** Создание задачи: POST /tasks → снекбар «Задача создана» + закрытие диалога. */
   protected create(): void {
-    debugger
     if (this.form.invalid) {
-      debugger
       this.form.markAllAsTouched();
       return;
     }
